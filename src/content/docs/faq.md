@@ -115,7 +115,7 @@ The app couldn't read the saved history. On **Results**, open **Saved batch resu
 
 ### Where are user settings stored?
 
-The installed and standalone copies share `%LOCALAPPDATA%\MatroskaBatchFlow\UserSettings.json` for the same Windows user. It doesn't live beside the standalone executable. See [Uninstalling](/docs/getting-started#uninstalling) before removing shared app data.
+Whether you use the installer or the standalone ZIP, your settings are stored in `%LOCALAPPDATA%\MatroskaBatchFlow\UserSettings.json`, not beside the executable. See [Uninstalling](/docs/getting-started#uninstalling) before deleting local app data.
 
 ---
 
