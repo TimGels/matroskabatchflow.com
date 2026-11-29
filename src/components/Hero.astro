@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/logo.png";
-import { latestVersion } from '../config/version';
 ---
 
 <section class="relative py-20 sm:py-28 lg:py-36 pb-32 sm:pb-40 lg:pb-48 overflow-x-clip">
@@ -41,9 +40,7 @@ import { latestVersion } from '../config/version';
     </p>
     <div class="flex flex-col sm:flex-row gap-4 justify-center">
       <a
-        href={`https://github.com/TimGels/Matroska-Batch-Flow/releases/tag/${latestVersion}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        href="/#download"
         class="flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-lg shadow-primary-500/25 transition-all duration-200">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -59,13 +56,6 @@ import { latestVersion } from '../config/version';
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
         <span class="text-lg">Download</span>
-        {
-          latestVersion && (
-            <span class="text-xs font-medium text-white px-1.5 py-0.5 rounded-md border border-white/30">
-              {latestVersion}
-            </span>
-          )
-        }
       </a>
 
       <a
