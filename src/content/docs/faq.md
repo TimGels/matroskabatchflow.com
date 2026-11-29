@@ -30,7 +30,7 @@ Only Matroska (`.mkv`) files are supported. Matroska Batch Flow uses `mkvpropedi
 
 ### Where do I download it?
 
-Open **Assets** on the [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases) page. The [download guide](/docs/getting-started#download) explains how to choose between the Windows installer and **Standalone (no installer)**.
+Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9N7D1LQR2WP2), or open **Assets** on the [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases) page. The [download guide](/docs/getting-started#download) explains how to choose between the Microsoft Store, the Windows installer and **Standalone (no installer)**.
 
 ### "mkvpropedit not found" error
 
@@ -116,6 +116,8 @@ The app couldn't read the saved history. On **Results**, open **Saved batch resu
 ### Where are user settings stored?
 
 Whether you use the installer or the standalone ZIP, your settings are stored in `%LOCALAPPDATA%\MatroskaBatchFlow\UserSettings.json`, not beside the executable. See [Uninstalling](/docs/getting-started#uninstalling) before deleting local app data.
+
+The Microsoft Store version stores them in `%LOCALAPPDATA%\Packages\22674TimGels.MatroskaBatchFlow_4farb5ymeymt0\LocalState\UserSettings.json` instead.
 
 ---
 
