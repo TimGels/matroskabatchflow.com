@@ -16,7 +16,7 @@ Get Matroska Batch Flow from the [Microsoft Store](https://apps.microsoft.com/de
 | --- | --- |
 | **Microsoft Store** | You want the Store to install and update the app for you. |
 | **Installer**: `MatroskaBatchFlow-<version>-Windows-x64-Setup.exe` | You want a standard Windows installation. |
-| **Standalone (no installer)**: `MatroskaBatchFlow-<version>-Windows-x64-Standalone.zip` | You want to extract the app to a folder and run it without installing it. |
+| **Standalone**: `MatroskaBatchFlow-<version>-Windows-x64-Standalone.zip` | You want to extract the app to a folder and run it without installing it. |
 
 ### Installation Steps
 
