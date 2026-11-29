@@ -10,7 +10,7 @@ The Windows releases are built for Windows 11 (x64). Every download option inclu
 
 ## Download
 
-Get Matroska Batch Flow from the [Microsoft Store](https://apps.microsoft.com/detail/9N7D1LQR2WP2), or download it from [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases). On GitHub, choose a release and expand **Assets**. Look for the Windows x64 app download, not GitHub's **Source code** archives.
+Get Matroska Batch Flow from the [Microsoft Store](https://apps.microsoft.com/detail/9N7D1LQR2WP2), or download it from [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases).
 
 | Download | Choose it if… |
 | --- | --- |
