@@ -30,17 +30,14 @@ Only Matroska (`.mkv`) files are supported. Matroska Batch Flow uses `mkvpropedi
 
 ### Where do I download it?
 
-From the [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases) page. See the [Getting Started](/docs/getting-started) guide for full instructions.
+Open **Assets** on the [GitHub Releases](https://github.com/TimGels/Matroska-Batch-Flow/releases) page. The [download guide](/docs/getting-started#download) explains how to choose between the Windows installer and **Standalone (no installer)**.
 
 ### "mkvpropedit not found" error
 
-This means Matroska Batch Flow can't locate the `mkvpropedit` executable. Solutions:
+Both the Windows installer and the standalone ZIP include `mkvpropedit.exe`. Check which option is selected in [Settings → Mkvpropedit](/docs/settings#mkvpropedit):
 
-1. **Install MKVToolNix** from [mkvtoolnix.download](https://mkvtoolnix.download/)
-2. **Add it to PATH**: After installing, ensure the MKVToolNix directory is in your system PATH
-3. **Set the path manually**: Go to Settings and configure the path to `mkvpropedit` manually
-
-> Windows release builds bundle `mkvpropedit`. If you're using a release, try reinstalling.
+- **Included (default):** The app looks in its `Binaries` folder first. If the file is missing from a standalone copy, extract the **whole ZIP** into a fresh folder. For an installed copy, run the same-version installer and choose **Reinstall**.
+- **Custom:** Choose **Custom → Browse...** and select the `mkvpropedit.exe` you want to use. The app uses that file instead of searching `PATH`. If you move it, select it again.
 
 ### The application fails to start
 
@@ -118,7 +115,7 @@ The app couldn't read the saved history. On **Results**, open **Saved batch resu
 
 ### Where are user settings stored?
 
-Settings are saved to `UserSettings.json` in your local application data folder (typically `%LOCALAPPDATA%`). Deleting this file resets all preferences to defaults.
+Whether you use the installer or the standalone ZIP, your settings are stored in `%LOCALAPPDATA%\MatroskaBatchFlow\UserSettings.json`, not beside the executable. See [Uninstalling](/docs/getting-started#uninstalling) before deleting local app data.
 
 ---
 
