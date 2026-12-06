@@ -9,6 +9,7 @@ order: 3
 Open the Settings page by clicking the gear icon in the top-right corner of the application. Changes are saved automatically and persist between sessions.
 
 - [Mkvpropedit](#mkvpropedit) - Configure the mkvpropedit executable path
+- [Adding Files](#adding-files) - Choose whether dropped folders include their subfolders
 - [Batch Validation](#batch-validation) - Control validation strictness for your batches
 - [User Interface](#user-interface) - Theme, display, and saved results
 - [Logging](#logging) - Log viewer and verbosity settings
@@ -33,6 +34,19 @@ When **Custom** is selected, an additional section appears where you can see the
 :::note
 On non-Windows platforms (experimental Skia target), custom path mode is always enabled since the bundled executable is Windows-only.
 :::
+
+---
+
+## Adding Files
+
+### Include subfolders
+
+Choose whether dropping a folder on the **Input** page also adds files from its subfolders.
+
+- **Enabled**: Adds the `.mkv` files in the dropped folder and all of its subfolders
+- **Disabled** _(default)_: Adds only the `.mkv` files directly inside the dropped folder
+
+Files you drop or select directly are always added. See [Dropping folders](/docs/user-guide#dropping-folders) for how folders are searched.
 
 ---
 

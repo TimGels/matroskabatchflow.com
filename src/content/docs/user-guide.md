@@ -23,6 +23,14 @@ You can add files to a batch in two ways:
 
 When files are added, Matroska Batch Flow scans them to extract metadata such as track counts, languages, codec information, and flags.
 
+### Dropping folders
+
+When you drop a folder, the app adds the `.mkv` files inside it. Files in its subfolders are only added when [Include subfolders](/docs/settings#include-subfolders) is on. Hidden files and folders are skipped, and a file is never added twice. You can drop files and folders together.
+
+If nothing can be added because the dropped folders contain no `.mkv` files, the app tells you. Files you drop directly are always added, even if they aren't `.mkv` files. Unsupported files then show up during [Review](#review).
+
+Items without a regular file path, such as a folder on a phone or camera connected over USB, can't be added. Copy their files to your computer first. Folders on a network share work normally.
+
 ## Review
 
 Validation runs automatically whenever files are added or removed.
