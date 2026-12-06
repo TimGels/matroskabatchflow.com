@@ -1,2 +1,2 @@
 /** Updated automatically by the update-version GitHub Actions workflow. */
-export const latestVersion = 'v0.14.0';
+export const latestVersion = 'v0.15.0';
