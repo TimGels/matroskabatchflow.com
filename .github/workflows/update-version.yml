@@ -24,24 +24,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Include prereleases; /releases/latest excludes them and returns 404.
-          set +e
           TAG=$(gh api 'repos/TimGels/Matroska-Batch-Flow/releases?per_page=100' \
-            --jq '[.[] | select(.draft == false)] | first | .tag_name // empty')
-          status=$?
-          set -e
-
-          if [ "$status" -ne 0 ] || [ -z "$TAG" ]; then
-            echo "No releases found or failed to fetch latest release, skipping."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
+            --jq '[.[] | select(.draft == false and (.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$")))]
+              | max_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber))
+              | select(. != null)
+              | ("MatroskaBatchFlow-" + (.tag_name | ltrimstr("v")) + "-Windows-x64-") as $prefix
+              | [.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $assets
+              | select(($assets | index($prefix + "Setup.exe")) and ($assets | index($prefix + "Standalone.zip")))
+              | .tag_name')
+          if [ -z "$TAG" ]; then
+            echo "::error::No eligible release or missing Windows x64 downloads. Retry after uploading both assets."
+            exit 1
           fi
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "skip=false" >> "$GITHUB_OUTPUT"
           echo "Latest version: $TAG"
 
       - name: Update version and open pull request
-        if: steps.version.outputs.skip == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -59,9 +58,14 @@ jobs:
           sed -i "s|export const latestVersion = '.*';|export const latestVersion = '${TAG}';|" "$FILE"
           grep "latestVersion" "$FILE"
 
+          # Keep links from older clients and cached advisories pointing at the exact release.
+          TAGS="src/config/releaseTags.json"
+          jq --arg tag "$TAG" '[$tag] + (. - [$tag])' "$TAGS" > "$TAGS.tmp"
+          mv "$TAGS.tmp" "$TAGS"
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/config/version.ts
+          git add "$FILE" "$TAGS"
 
           if ! git diff --cached --quiet; then
             git commit -m "chore: update latest version to ${TAG}"
