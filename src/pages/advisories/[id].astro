@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { advisories, describeTarget } from "../../config/advisories";
+
+export function getStaticPaths() {
+  return advisories.map((article) => ({
+    params: { id: article.id },
+    props: article,
+  }));
+}
+
+type Props = (typeof advisories)[number];
+const { id, summary, Content } = Astro.props;
+const end = summary.affectedBefore ?? summary.fixedVersion;
+const pageTitle = summary.withdrawn ? `Withdrawn advisory ${id}` : `Advisory ${id}`;
+const Notice = summary.withdrawn ? "details" : "div";
+---
+
+<BaseLayout title={pageTitle} description={`${pageTitle} for Matroska Batch Flow.`} noindex>
+  <Header />
+  <main class="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+    <article class="break-words">
+      <h1 class="text-3xl font-bold tracking-tight text-balance text-surface-950 dark:text-surface-50 sm:text-4xl">
+        {summary.withdrawn ? pageTitle : summary.title}
+      </h1>
+      {summary.withdrawn && (
+        <div class="mt-5 mb-8 rounded-lg bg-primary-50 p-5 text-primary-900 dark:bg-primary-900/40 dark:text-primary-100">
+          <p class="font-semibold">
+            Withdrawn on <time datetime={summary.withdrawnAt}>{new Date(summary.withdrawnAt).toLocaleDateString("en-GB", {
+              dateStyle: "long", timeZone: "UTC",
+            })}</time>
+          </p>
+          <p class="mt-2 leading-relaxed">{summary.withdrawalReason}</p>
+          <p class="mt-2 text-sm">The original notice is kept for reference. Its guidance no longer applies.</p>
+        </div>
+      )}
+      <Notice>
+        {summary.withdrawn && (
+          <summary class="cursor-pointer font-semibold text-primary-700 dark:text-primary-300">
+            Original advisory: {summary.title}
+          </summary>
+        )}
+        <p class="mt-4 text-lg leading-relaxed text-surface-700 dark:text-surface-200">{summary.message}</p>
+        <dl class="my-6 grid gap-x-6 gap-y-2 border-y border-surface-200 py-5 text-sm dark:border-surface-700 sm:grid-cols-[auto_1fr]">
+          <dt class="font-semibold">Advisory ID</dt>
+          <dd>{id}</dd>
+          <dt class="font-semibold">Affected versions</dt>
+          <dd>{end
+            ? `${summary.affectedFrom} up to, but not including, ${end}`
+            : `${summary.affectedFrom} and later`}</dd>
+          <dt class="font-semibold">Affected builds</dt>
+          <dd>
+            {summary.affectedTargets ? (
+              <ul class="space-y-1">
+                {summary.affectedTargets.map((rule) => <li>{describeTarget(rule)}</li>)}
+              </ul>
+            ) : "All builds"}
+          </dd>
+          <dt class="font-semibold">First fix</dt>
+          <dd>{summary.fixedVersion ?? "No fix announced"}</dd>
+        </dl>
+        {summary.precautions && (
+          <p class="mb-6 rounded-lg bg-amber-50 px-5 py-4 leading-relaxed text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+            <strong>{summary.withdrawn ? "Original precautions:" : "What to do now:"}</strong> {summary.precautions}
+          </p>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+      </Notice>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>

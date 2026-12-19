@@ -37,6 +37,8 @@ The site will be available at **<http://localhost:4321>**.
 
 Pushes to `main` trigger a **GitHub Actions** workflow that builds the site and deploys it to **GitHub Pages** at [matroskabatchflow.com](https://matroskabatchflow.com/).
 
+For maintainers: [Authoring critical advisories](docs/authoring-advisories.md).
+
 ## License
 
 This website and its content are licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).

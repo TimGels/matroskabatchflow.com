@@ -29,8 +29,12 @@ src/
 │   ├── Sponsors.astro     # Sponsors section
 │   └── ThemeToggle.svelte # Light/dark theme toggle (Svelte island)
 ├── config/
+│   ├── advisories.ts      # Validate Markdown summaries, target rules, release fields and permanent MBF-YYYY-NNN IDs
+│   ├── storeVersions.json # Manually confirmed Store versions
+│   ├── releaseTags.json   # Retained tags for static /releases/<version> redirects
 │   └── version.ts         # latestVersion constant (auto-updated by GitHub Actions)
 ├── content/
+│   ├── advisories/        # Optional Markdown articles, separate from indexed docs
 │   └── docs/              # Documentation Markdown files with frontmatter (title, description, order)
 │       ├── faq.md
 │       ├── getting-started.md
@@ -40,8 +44,10 @@ src/
 │   ├── BaseLayout.astro   # Root layout: SEO, Open Graph, JSON-LD, theme init script
 │   └── DocsLayout.astro   # Docs layout: sidebar nav + content area
 ├── pages/
+│   ├── advisories/[id].astro # Permanent noindex article, including withdrawal notice and archived text
 │   ├── index.astro        # Landing page
 │   ├── sponsor.astro      # Sponsor page
+│   ├── updates/v1.json.ts # Shared direct and confirmed Store targets, active and fixed advisories only
 │   └── docs/
 │       └── [slug].astro   # Dynamic docs route
 ├── plugins/
