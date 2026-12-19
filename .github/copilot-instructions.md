@@ -37,6 +37,7 @@ Matroska Batch Flow lets users batch-modify container properties (track names, l
 ```bash
 npm install       # Install dependencies
 npm run dev       # Start dev server at localhost:4321
+npm test          # Check update and advisory feed behaviour
 npm run build     # Build static output to dist/
 npm run preview   # Preview the production build locally
 ```
@@ -44,9 +45,9 @@ npm run preview   # Preview the production build locally
 ## Deployment
 - GitHub Actions builds and deploys to GitHub Pages on pushes to `main`
 - Custom domain: `matroskabatchflow.com` (CNAME in `public/`)
-- Each `src/content/advisories/MBF-YYYY-NNN.md` generates a detailed article. Number advisories from `001` each publication year. Keep IDs on correction and never reuse withdrawn IDs. Active and fixed advisories have a short `/updates/v1.json` entry with a first-party link. To withdraw, retain the article and set `withdrawn: true`, `withdrawnAt` and `withdrawalReason`. Exclude withdrawn notices and all article bodies from the feed. Never publish test alerts. Store availability comes only from `src/config/storeVersions.json`.
+- Each `src/content/advisories/MBF-YYYY-NNN.md` generates a detailed article. Number advisories from `001` each publication year. Keep IDs on correction and never reuse withdrawn IDs. Active and fixed advisories have a short `/advisories/v1.json` entry with a first-party link. To withdraw, retain the article and set `withdrawn: true`, `withdrawnAt` and `withdrawalReason`. Exclude withdrawn notices and all article bodies from the feed. Never publish test alerts. Store availability comes only from `src/config/storeVersions.json`.
 - Keep `/advisories/` and `/updates/` disallowed in `public/robots.txt` and out of the sitemap. Advisory pages use `BaseLayout` with `noindex` and do not appear in the docs sidebar. This does not make content private.
-- `affectedTargets` is optional. All fields in one rule must match, any rule suffices. Keep the website vocabulary in sync with the app and [authoring guide](../docs/authoring-advisories.md). The `releases` array uses provider-independent platform, architecture, framework and distribution keys. Installer and standalone share one direct Windows x64 WinAppSDK release.
+- `affectedTargets` is optional. All fields in one rule must match, any rule suffices. Keep the website vocabulary in sync with the app and [authoring guide](../docs/authoring-advisories.md). Both feeds use the same source data and revision. Advisory `availableReleases` includes confirmed Store candidates when there are warnings. Regular `/updates/v1.json` lists only unaffected direct downloads in `releases`. The installer and standalone ZIP share one direct Windows x64 WinAppSDK release unless only one method is eligible.
 
 ## Site Structure
 

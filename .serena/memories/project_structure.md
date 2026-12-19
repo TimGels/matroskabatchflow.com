@@ -30,9 +30,10 @@ src/
 │   └── ThemeToggle.svelte # Light/dark theme toggle (Svelte island)
 ├── config/
 │   ├── advisories.ts      # Validate Markdown summaries, target rules, release fields and permanent MBF-YYYY-NNN IDs
+│   ├── releaseFeeds.ts    # Generate two independent feeds with the same revision, 256 KiB limit each
 │   ├── storeVersions.json # Manually confirmed Store versions
 │   ├── releaseTags.json   # Retained tags for static /releases/<version> redirects
-│   └── version.ts         # latestVersion constant (auto-updated by GitHub Actions)
+│   └── version.ts         # Direct release tag, channel and publication time (auto-updated by GitHub Actions)
 ├── content/
 │   ├── advisories/        # Optional Markdown articles, separate from indexed docs
 │   └── docs/              # Documentation Markdown files with frontmatter (title, description, order)
@@ -45,9 +46,10 @@ src/
 │   └── DocsLayout.astro   # Docs layout: sidebar nav + content area
 ├── pages/
 │   ├── advisories/[id].astro # Permanent noindex article, including withdrawal notice and archived text
+│   ├── advisories/v1.json.ts # Active and fixed warnings plus available direct and confirmed Store releases
 │   ├── index.astro        # Landing page
 │   ├── sponsor.astro      # Sponsor page
-│   ├── updates/v1.json.ts # Shared direct and confirmed Store targets, active and fixed advisories only
+│   ├── updates/v1.json.ts # Regular direct updates, excluding affected installation methods
 │   └── docs/
 │       └── [slug].astro   # Dynamic docs route
 ├── plugins/
