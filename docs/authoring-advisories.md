@@ -71,7 +71,7 @@ These values describe targets, not a list of available downloads. Use `distribut
 
 ## Publish, correct or withdraw
 
-Run `npm run build` from the repository root. Check the article in `dist/advisories/<id>/index.html` and the summary in `dist/updates/v1.json` before publishing. With no advisories, the feed contains an empty `advisories` array.
+Run `npm test` and `npm run build` from the repository root. Check the article in `dist/advisories/<id>/index.html` and the summary in `dist/advisories/v1.json` before publishing. With no advisories, both `advisories` and `availableReleases` are empty.
 
 Keep the original filename when correcting a notice, even in a later year. **A fix is not a withdrawal.** When a fix ships, add `fixedVersion` so older installations still receive the warning.
 
@@ -87,13 +87,20 @@ withdrawalReason: "Further investigation confirmed that the issue was a false po
 
 Use a quoted `YYYY-MM-DD` date and a nonempty explanation. Omit the date and reason for notices that are not withdrawn. The build rejects incomplete or contradictory withdrawal metadata.
 
-After deployment, the permanent URL shows the withdrawal date and reason with the original notice collapsed. Check that the ID is absent from `dist/updates/v1.json`. The app clears the warning after its next successful refresh. Offline users may still see the cached warning until then. Never delete the file or reuse the ID.
+After deployment, the permanent URL shows the withdrawal date and reason with the original notice collapsed. Check that the ID is absent from `dist/advisories/v1.json`. The app clears the warning after its next successful refresh. Offline users may still see the cached warning until then. Never delete the file or reuse the ID.
 
 The site excludes `/advisories/` and `/updates/` from the sitemap, disallows both in `robots.txt` and marks articles `noindex, nofollow`. These requests are **not access controls**. Pages, feeds and repository files are public, so do not include private data.
 
-## Confirm update availability
+## Check both feeds
 
-The manifest's `releases` list identifies each approved build by platform, architecture, framework, distribution and version. Only matching releases can be recommended. The Windows x64 WinAppSDK installer and standalone ZIP share **one** direct release. The app checks it against all applicable advisories for the user's installation method. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
+The site generates two independent JSON files from the same articles and approved releases. Do not edit either output by hand. Both have `schemaVersion: 1` and the same `revision`, a digest of the published data. Compare revisions for equality when checking a deployment, not to determine which is newer. Clients need only one feed per feature.
+
+- `/advisories/v1.json` serves every distribution. `advisories` contains all non-withdrawn summaries, including fixed issues. When there are warnings, `availableReleases` lists the direct build and confirmed Store builds. These are candidates, not recommendations. The app checks each newer compatible candidate against **all** active advisories for the user's installation method. No advisory IDs link to a release. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
+- `/updates/v1.json` serves regular direct updates only. `releases` includes the GitHub publication time and explicit `stable` or `preview` channel. It excludes Store builds, advisory text and affected downloads. The installer and ZIP normally share one entry. If a risk affects just one, only the unaffected method is listed with its `installation` field. If both are affected, `releases` is empty.
+
+Both feeds have a 256 KiB limit each. Keep each v1 shape compatible with its readers. Publish incompatible changes at a new versioned URL alongside the existing one.
+
+## Confirm update availability
 
 - **GitHub:** Review the website version PR after both Windows downloads are available. **View update** opens `/releases/<version>` without the `v` prefix. Astro redirects each tag in [releaseTags.json](../src/config/releaseTags.json) to the exact release. The workflow retains older tags. To move downloads, change the destination in [astro.config.mjs](../astro.config.mjs) and keep the public URLs stable.
 - **Microsoft Store:** List only versions confirmed available in the Store in [storeVersions.json](../src/config/storeVersions.json), for example `["1.2.3"]`. Never infer Store availability from GitHub. Remove unavailable versions.

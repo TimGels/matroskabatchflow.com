@@ -4,6 +4,7 @@
 ```bash
 npm install       # Install dependencies
 npm run dev       # Start dev server at localhost:4321
+npm test          # Test both feeds using the Node.js test runner
 npm run build     # Build static output to dist/
 npm run preview   # Preview the production build locally
 ```
@@ -22,6 +23,5 @@ git log --oneline -10      # Recent commits
 
 ## Notes
 - No linter or formatter is configured in this project (no ESLint, Prettier, etc.)
-- No test framework is configured
 - The `version.ts` file is auto-updated by a GitHub Actions workflow — do not manually edit
 - For commit message standards, see the `task_completion` memory

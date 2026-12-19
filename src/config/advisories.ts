@@ -1,6 +1,9 @@
 import { basename } from 'node:path';
 import type { MarkdownInstance } from 'astro';
 import { z } from 'astro/zod';
+import { buildFeeds, compareVersions } from './releaseFeeds';
+import storeVersions from './storeVersions.json';
+import { latestVersion, publishedAt, releaseChannel } from './version';
 
 export const version = z.string().regex(/^(0|[1-9]\d{0,4})(\.(0|[1-9]\d{0,4})){2}$/);
 const text = z.string().trim().min(1);
@@ -12,10 +15,19 @@ const target = z.strictObject({
   installation: z.enum(['installer', 'standalone', 'msix', 'appImage', 'deb', 'dmg']),
 });
 
-export const release = target.extend({
+const release = target.extend({
   installation: target.shape.installation.optional(),
   version,
 });
+
+const directRelease = release.extend({
+  distribution: z.literal('direct'),
+  channel: z.enum(['stable', 'preview']),
+  publishedAt: z.iso.datetime(),
+});
+
+export type Release = z.infer<typeof release>;
+export type DirectRelease = z.infer<typeof directRelease>;
 
 const affectedTarget = target.partial().refine((rule) => {
   if (Object.keys(rule).length === 0) return false;
@@ -42,10 +54,6 @@ const names = {
 export function describeTarget(rule: z.infer<typeof affectedTarget>) {
   const fields = [rule.platform, rule.architecture, rule.framework, rule.distribution, rule.installation];
   return fields.flatMap(value => value ? [names[value]] : []).join(' / ');
-}
-
-function compareVersions(a: string, b: string) {
-  return a.localeCompare(b, 'en', { numeric: true });
 }
 
 const fields = {
@@ -89,3 +97,17 @@ export const advisories = Object.entries(articles).map(([path, article]) => {
 
   return { id, summary: summary.parse(article.frontmatter), Content: article.Content };
 });
+
+export type Advisory = Pick<(typeof advisories)[number], 'id' | 'summary'>;
+
+export function getFeeds(site: URL | undefined) {
+  if (!site) throw new Error('A site URL is required to publish advisory links.');
+  const windows = { platform: 'windows', architecture: 'x64', framework: 'winappsdk' };
+  const direct = directRelease.parse({
+    ...windows, distribution: 'direct', version: latestVersion.replace(/^v/, ''), channel: releaseChannel, publishedAt,
+  });
+  const store = storeVersions.map(version => release.parse({
+    ...windows, distribution: 'microsoftStore', installation: 'msix', version,
+  }));
+  return buildFeeds(site, direct, store, advisories);
+}
