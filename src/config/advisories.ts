@@ -10,11 +10,11 @@ import { latestVersion, publishedAt, releaseChannel } from './version';
 export const version = z.string().refine(isSemVer, 'Use a valid SemVer 2.0.0 version.');
 const text = z.string().trim().min(1);
 const target = z.strictObject({
-  platform: z.enum(['windows', 'linux', 'macos']),
+  platform: z.enum(['windows', 'linux']),
   architecture: z.enum(['x64', 'arm64']),
   framework: z.enum(['winappsdk', 'skia']),
   distribution: z.enum(['direct', 'microsoftStore']),
-  installation: z.enum(['installer', 'standalone', 'msix', 'appImage', 'deb', 'dmg']),
+  installation: z.enum(['installer', 'standalone', 'msix', 'appImage', 'deb']),
 });
 
 const releaseTarget = z.strictObject({
@@ -27,8 +27,7 @@ const releaseTarget = z.strictObject({
 }).refine(({ platform, distribution, installations }) => {
   if (distribution === 'microsoftStore') return installations.every(installation => installation === 'msix');
   if (platform === 'windows') return installations.every(installation => ['installer', 'standalone', 'msix'].includes(installation));
-  if (platform === 'linux') return installations.every(installation => ['appImage', 'deb'].includes(installation));
-  return installations.every(installation => installation === 'dmg');
+  return installations.every(installation => ['appImage', 'deb'].includes(installation));
 }, 'Installation methods must be valid for the release target.');
 
 const versionedRelease = z.strictObject({
@@ -81,19 +80,19 @@ const affectedTarget = target.partial().refine((rule) => {
 
   const windowsOnly = framework === 'winappsdk' || distribution === 'microsoftStore' || installation === 'msix';
   const linuxOnly = installation === 'appImage' || installation === 'deb';
-  if (linuxOnly || installation === 'dmg') {
-    return !windowsOnly && (!platform || platform === (linuxOnly ? 'linux' : 'macos'));
+  if (linuxOnly) {
+    return !windowsOnly && (!platform || platform === 'linux');
   }
   return !windowsOnly || !platform || platform === 'windows';
 }, 'Specify at least one compatible target field, or omit affectedTargets for all builds.');
 
 const names = {
-  windows: 'Windows', linux: 'Linux', macos: 'macOS',
+  windows: 'Windows', linux: 'Linux',
   x64: 'x64', arm64: 'ARM64',
   winappsdk: 'WinAppSDK', skia: 'Skia Desktop',
   direct: 'Direct download', microsoftStore: 'Microsoft Store',
   installer: 'Installer', standalone: 'Standalone ZIP', msix: 'MSIX',
-  appImage: 'AppImage', deb: 'Debian package', dmg: 'DMG',
+  appImage: 'AppImage', deb: 'Debian package',
 };
 
 export function describeTarget(rule: z.infer<typeof affectedTarget>) {
@@ -106,6 +105,8 @@ const fields = {
   affectedBefore: version.optional(),
   fixedVersion: version.optional(),
   affectedTargets: z.array(affectedTarget).min(1).optional(),
+  // Feed features older apps cannot evaluate. Those apps warn the whole version range instead.
+  requires: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/, 'Use a camelCase identifier.')).min(1).optional(),
   title: text.max(160),
   message: text.max(2000),
   precautions: text.max(2000).optional(),

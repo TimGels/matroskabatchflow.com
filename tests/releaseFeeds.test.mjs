@@ -163,7 +163,7 @@ test('an advisory correction changes the shared revision', () => {
 
 test('the release and advisory feeds stay under the response size limit', () => {
   const { warnings } = buildFeeds(site, releases, [{ id, summary }]);
-  warnings.advisories[0].message = '\u00e9'.repeat(128 * 1024);
+  warnings.advisories[0].message = '\u00e9'.repeat(2 * 1024 * 1024);
 
-  assert.throws(() => feedResponse(warnings), /256 KiB/);
+  assert.throws(() => feedResponse(warnings), /4 MiB/);
 });

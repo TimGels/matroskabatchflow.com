@@ -26,8 +26,8 @@ export function buildFeeds(site: URL, releases: VersionedRelease[], articles: Ad
 
 export function feedResponse(feed: ReturnType<typeof buildFeeds>['updates' | 'warnings']) {
   const json = JSON.stringify(feed);
-  if (new TextEncoder().encode(json).length > 256 * 1024) {
-    throw new Error('The release or advisory feed exceeds the 256 KiB client limit.');
+  if (new TextEncoder().encode(json).length > 4 * 1024 * 1024) {
+    throw new Error('The release or advisory feed exceeds the 4 MiB client limit.');
   }
   return new Response(json, { headers: { 'Content-Type': 'application/json' } });
 }

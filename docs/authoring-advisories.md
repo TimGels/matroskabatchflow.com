@@ -61,13 +61,13 @@ Use these case-sensitive values. Leave irrelevant fields out rather than writing
 
 | Field | Values |
 | --- | --- |
-| `platform` | `windows`, `linux`, `macos` |
+| `platform` | `windows`, `linux` |
 | `architecture` | `x64`, `arm64` (the app binary, not the host CPU) |
 | `framework` | `winappsdk`, `skia` |
 | `distribution` | `direct`, `microsoftStore` |
-| `installation` | `installer`, `standalone`, `msix`, `appImage`, `deb`, `dmg` |
+| `installation` | `installer`, `standalone`, `msix`, `appImage`, `deb` |
 
-These values describe targets, not a list of available downloads. Use `distribution: microsoftStore` for a Store-only issue, since a sideloaded package can also be `msix`. Unlabelled builds still get general warnings but not installation-specific ones. If the missing label makes an upgrade uncertain, the app withholds the recommendation.
+These values describe targets, not a list of available downloads. Add a value only once that build is published. Use `distribution: microsoftStore` for a Store-only issue, since a sideloaded package can also be `msix`. Unlabelled builds still get general warnings but not installation-specific ones. If the missing label makes an upgrade uncertain, the app withholds the recommendation.
 
 ## Publish, correct or withdraw
 
@@ -97,12 +97,20 @@ The site generates two independent JSON files from the same articles and complet
 
 Both feeds have `schemaVersion: 1` and the same `revision`, a digest of the published data. Compare revisions for equality when checking a deployment, not to determine which is newer. Release entries are grouped by SemVer version. Each release has exactly one `stable` or `preview` channel and one or more targets. Targets contain their platform, architecture, framework, distribution, available installation methods and optional publication time. The installation list is empty only for history-only targets. SemVer prereleases must use the `preview` channel.
 
-The client ignores unknown fields on release and target objects. It rejects unknown top-level and advisory fields, so coordinate those changes with the app or publish an incompatible feed at a new versioned URL.
-
 - `/advisories/v1.json` serves every distribution. `advisories` contains all non-withdrawn summaries, including fixed issues. `availableReleases` contains the complete release catalog, including confirmed Store targets, even when `advisories` is empty. These are candidates, not recommendations. The app selects the newest compatible candidate that is not affected by any active advisory for the user's installation method. No advisory IDs link to a release. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
 - `/updates/v1.json` serves every direct release version in `releases`, with Store targets excluded. It excludes advisory text. The installer and standalone ZIP are grouped under one target when both are available.
 
-Both feeds have a 256 KiB limit each. Keep each v1 shape compatible with its readers. Publish incompatible changes at a new versioned URL alongside the existing one.
+Both feeds have a 4 MiB limit each. Keep each v1 shape compatible with its readers. Publish incompatible changes at a new versioned URL alongside the existing one.
+
+### Keep older apps safe
+
+Released apps keep reading `v1` long after the feed changes, so every change must fail toward **more** warnings, never fewer:
+
+- Apps ignore fields they do not know, at every level. A new field inside an `affectedTargets` entry is dropped by older apps, which then warn more builds than intended. That is safe. Never add a field that should **remove** a warning, such as an exclusion list.
+- Apps skip releases on channels other than `stable` and `preview`, so a new channel never reaches older apps.
+- If a new condition cannot simply be dropped, name it in the advisory's `requires` list, for example `requires: [someCondition]`. Apps that do not know the name warn every build in the version range and stop recommending updates until the advisory is withdrawn. No requirement names exist yet. Add one only together with the app change that supports it.
+- Apps still reject the whole feed for a wrong `schemaVersion`, invalid versions or IDs, malformed values and text over the length limits. They then keep their previous warnings.
+- Never move warnings out of `advisories` in `v1`. For a full redesign, publish a new versioned URL alongside the existing one.
 
 ## Confirm update availability
 
