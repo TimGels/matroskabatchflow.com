@@ -97,6 +97,8 @@ The site generates two independent JSON files from the same articles and complet
 
 Both feeds have `schemaVersion: 1` and the same `revision`, a digest of the published data. Compare revisions for equality when checking a deployment, not to determine which is newer. Release entries are grouped by SemVer version. Each release has exactly one `stable` or `preview` channel and one or more targets. Targets contain their platform, architecture, framework, distribution, available installation methods and optional publication time. The installation list is empty only for history-only targets. SemVer prereleases must use the `preview` channel.
 
+The grouped `v1` format is the first format read by a shipped app. App v0.15.0 and earlier do not fetch these feeds. Coordinate publication with the grouped reader in [the app PR](https://github.com/TimGels/Matroska-Batch-Flow/pull/155).
+
 - `/advisories/v1.json` serves every distribution. `advisories` contains all non-withdrawn summaries, including fixed issues. `availableReleases` contains the complete release catalog, including confirmed Store targets, even when `advisories` is empty. These are candidates, not recommendations. The app selects the newest compatible candidate that is not affected by any active advisory for the user's installation method. No advisory IDs link to a release. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
 - `/updates/v1.json` serves every direct release version in `releases`, with Store targets excluded. It excludes advisory text. The installer and standalone ZIP are grouped under one target when both are available.
 
@@ -115,4 +117,5 @@ Released apps keep reading `v1` long after the feed changes, so every change mus
 ## Confirm update availability
 
 - **GitHub:** Review the website version PR after the Windows assets are available. **View update** opens `/releases/<version>` without the `v` prefix. Astro redirects each tag in [releaseTags.json](../src/config/releaseTags.json) to the exact release. The workflow retains older tags and rebuilds the complete catalog. To move downloads, change the destination in [astro.config.mjs](../astro.config.mjs) and keep the public URLs stable.
+- **Equal-precedence tags:** When tags differ only by SemVer build metadata, the catalog uses the one with the most supported downloads, breaking ties by ordinal tag order. Downloads are never combined across tags because each redirect opens a single GitHub release. All tags keep their redirects.
 - **Microsoft Store:** List only versions confirmed available in the Store in [storeVersions.json](../src/config/storeVersions.json), for example `["1.2.3"]`. Never infer Store availability from GitHub. Remove unavailable versions.

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compareVersions, isSemVer } from '../src/config/semver.mjs';
@@ -7,7 +7,7 @@ import { compareVersions, isSemVer } from '../src/config/semver.mjs';
  * @param {Array<Record<string, any>>} pages
  */
 export function buildReleaseCatalog(pages, previousCatalog = []) {
-  const releases = pages.flat(Infinity)
+  const published = pages.flat(Infinity)
     .filter(release => !release.draft && typeof release.tag_name === 'string' && release.tag_name.startsWith('v'))
     .flatMap(release => {
       const version = release.tag_name.slice(1);
@@ -16,10 +16,11 @@ export function buildReleaseCatalog(pages, previousCatalog = []) {
       const assets = new Set(release.assets
         .filter(asset => asset.state === 'uploaded' && asset.size > 0)
         .map(asset => asset.name));
+      const hasAsset = suffix => [version, version.split('+', 1)[0]].some(
+        assetVersion => assets.has(`MatroskaBatchFlow-${assetVersion}-Windows-x64-${suffix}`));
       const installations = [];
-      if (assets.has(`MatroskaBatchFlow-${version}-Windows-x64-Setup.exe`)) installations.push('installer');
-      if (assets.has(`MatroskaBatchFlow-${version}-Windows-x64-Standalone.zip`)
-        || assets.has(`MatroskaBatchFlow-${version}-Windows-x64-WinAppSDK.zip`)) {
+      if (hasAsset('Setup.exe')) installations.push('installer');
+      if (hasAsset('Standalone.zip') || hasAsset('WinAppSDK.zip')) {
         installations.push('standalone');
       }
       if (!release.published_at) return [];
@@ -40,7 +41,13 @@ export function buildReleaseCatalog(pages, previousCatalog = []) {
         hasCompleteDirectAssets: installations.includes('installer') && installations.includes('standalone'),
       }];
     })
-    .sort((left, right) => compareVersions(right.version, left.version));
+    .sort((left, right) => compareVersions(right.version, left.version)
+      || right.targets[0].installations.length - left.targets[0].installations.length
+      || compareTags(left.tag, right.tag));
+
+  // A redirect opens one tag's release page, so never combine assets from equivalent tags.
+  const releases = published.filter((release, index) =>
+    index === 0 || compareVersions(release.version, published[index - 1].version) !== 0);
 
   const latest = releases.find(release => release.hasCompleteDirectAssets);
   if (!latest) {
@@ -59,7 +66,7 @@ export function buildReleaseCatalog(pages, previousCatalog = []) {
   return {
     latest,
     catalog: catalog.map(({ tag, hasCompleteDirectAssets, ...release }) => release),
-    tags: releases.map(release => release.tag),
+    tags: published.map(release => release.tag),
   };
 }
 
@@ -72,11 +79,14 @@ export function mergeReleaseTags(existingTags, catalogTags) {
   if (tags.some(tag => !tag.startsWith('v') || !isSemVer(tag.slice(1)))) {
     throw new Error('Release tags must use a v-prefixed SemVer version.');
   }
-  return tags.sort((left, right) => compareVersions(right.slice(1), left.slice(1)));
+  return tags.sort((left, right) => compareVersions(right.slice(1), left.slice(1)) || compareTags(left, right));
 }
 
-function updateFiles(releasesFile) {
-  const pages = JSON.parse(readFileSync(releasesFile, 'utf8'));
+function compareTags(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function updateFiles(pages) {
   const existingCatalog = JSON.parse(readFileSync('src/config/releaseCatalog.json', 'utf8'));
   const { latest, catalog, tags } = buildReleaseCatalog(pages, existingCatalog);
   const existingTags = JSON.parse(readFileSync('src/config/releaseTags.json', 'utf8'));
@@ -90,21 +100,20 @@ function updateFiles(releasesFile) {
     `export const publishedAt = '${latest.targets[0].publishedAt}';`,
     '',
   ].join('\n'));
-
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, [
-      `tag=${latest.tag}`,
-      `channel=${latest.channel}`,
-      `publishedAt=${latest.targets[0].publishedAt}`,
-      '',
-    ].join('\n'));
-  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const releasesFile = process.argv[2];
+  const [, , releasesFile, mode] = process.argv;
   if (!releasesFile) {
     throw new Error('Pass the GitHub releases JSON file path.');
   }
-  updateFiles(releasesFile);
+  const pages = JSON.parse(readFileSync(releasesFile, 'utf8'));
+  if (mode === '--tag-only') {
+    const { latest } = buildReleaseCatalog(pages);
+    console.log(latest.tag);
+  } else if (mode === undefined) {
+    updateFiles(pages);
+  } else {
+    throw new Error(`Unknown mode "${mode}".`);
+  }
 }

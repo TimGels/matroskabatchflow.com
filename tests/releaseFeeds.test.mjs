@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { buildFeeds, feedResponse } from '../src/config/releaseFeeds.ts';
 import { compareVersions, isSemVer } from '../src/config/semver.mjs';
 import { buildReleaseCatalog, mergeReleaseTags } from '../scripts/update-release-catalog.mjs';
@@ -101,6 +106,48 @@ test('a stable release with a hyphen in build metadata stays on the stable chann
   };
 
   assert.equal(buildReleaseCatalog([release]).catalog[0].channel, 'stable');
+});
+
+function publishedBuild(version, ...suffixes) {
+  return {
+    tag_name: `v${version}`,
+    published_at: '2026-12-01T00:00:00Z',
+    assets: suffixes.map(suffix => ({
+      name: `MatroskaBatchFlow-${version.split('+')[0]}-Windows-x64-${suffix}`,
+      state: 'uploaded',
+      size: 10,
+    })),
+  };
+}
+
+test('equal-precedence tags use one deterministic release without combining its assets with other tags', () => {
+  const published = [
+    publishedBuild('1.1.0+build.2', 'Standalone.zip'),
+    publishedBuild('1.1.0+build.1', 'Setup.exe'),
+    publishedBuild('1.0.0+build.1', 'Setup.exe'),
+    publishedBuild('1.0.0+build.2', 'Setup.exe', 'Standalone.zip'),
+  ];
+
+  const result = buildReleaseCatalog(published);
+  assert.deepEqual(buildReleaseCatalog([...published].reverse()), result);
+  assert.equal(result.latest.tag, 'v1.0.0+build.2');
+  assert.deepEqual(result.catalog.map(release => release.version), ['1.1.0+build.1', '1.0.0+build.2']);
+  assert.deepEqual(result.catalog[0].targets[0].installations, ['installer']);
+  assert.deepEqual(mergeReleaseTags([], result.tags), [
+    'v1.1.0+build.1', 'v1.1.0+build.2', 'v1.0.0+build.1', 'v1.0.0+build.2',
+  ]);
+});
+
+test('tag-only mode selects the latest release without reading or writing catalog files', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'mbf-release-tag-'));
+  t.after(() => rmSync(directory, { recursive: true }));
+  const fixture = 'releases.json';
+  writeFileSync(join(directory, fixture), JSON.stringify([publishedBuild('1.0.0', 'Setup.exe', 'Standalone.zip')]));
+  const script = fileURLToPath(new URL('../scripts/update-release-catalog.mjs', import.meta.url));
+
+  const output = execFileSync(process.execPath, [script, fixture, '--tag-only'], { cwd: directory, encoding: 'utf8' });
+  assert.equal(output.trim(), 'v1.0.0');
+  assert.deepEqual(readdirSync(directory), [fixture]);
 });
 
 test('release tag redirects remain for historical versions even if a release loses assets', () => {

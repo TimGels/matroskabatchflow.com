@@ -25,7 +25,8 @@ jobs:
         run: |
           gh api --paginate --slurp 'repos/TimGels/Matroska-Batch-Flow/releases?per_page=100' \
             > "$RUNNER_TEMP/releases.json"
-          node scripts/update-release-catalog.mjs "$RUNNER_TEMP/releases.json"
+          TAG=$(node scripts/update-release-catalog.mjs "$RUNNER_TEMP/releases.json" --tag-only)
+          printf 'tag=%s\n' "$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Update version and open pull request
         env:
@@ -33,13 +34,21 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BRANCH="automation/update-version-$(printf '%s' "$TAG" | sha256sum | cut -c1-12)"
+          CHECKOUT="$RUNNER_TEMP/release-update"
 
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
             git fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
-            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git worktree add -B "$BRANCH" "$CHECKOUT" "origin/$BRANCH"
           else
-            git checkout -b "$BRANCH"
+            git worktree add -b "$BRANCH" "$CHECKOUT"
           fi
+
+          cd "$CHECKOUT"
+          # An existing automation branch may predate the catalog.
+          if [ ! -f src/config/releaseCatalog.json ]; then
+            cp "$GITHUB_WORKSPACE/src/config/releaseCatalog.json" src/config/releaseCatalog.json
+          fi
+          node "$GITHUB_WORKSPACE/scripts/update-release-catalog.mjs" "$RUNNER_TEMP/releases.json"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
