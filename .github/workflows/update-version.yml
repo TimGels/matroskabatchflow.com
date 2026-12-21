@@ -23,27 +23,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Include prereleases; /releases/latest excludes them and returns 404.
-          RELEASE=$(gh api 'repos/TimGels/Matroska-Batch-Flow/releases?per_page=100' \
-            --jq '[.[] | select(.draft == false and (.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$")))]
-              | max_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber))
-              | select(. != null)
-              | ("MatroskaBatchFlow-" + (.tag_name | ltrimstr("v")) + "-Windows-x64-") as $prefix
-              | [.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $assets
-              | select(($assets | index($prefix + "Setup.exe")) and ($assets | index($prefix + "Standalone.zip")))
-              | {tag: .tag_name, channel: (if .prerelease then "preview" else "stable" end), publishedAt: .published_at}')
-          if [ -z "$RELEASE" ]; then
-            echo "::error::No eligible release or missing Windows x64 downloads. Retry after uploading both assets."
-            exit 1
-          fi
-
-          echo "$RELEASE" | jq -er '"tag=\(.tag)\nchannel=\(.channel)\npublishedAt=\(.publishedAt)"' >> "$GITHUB_OUTPUT"
+          gh api --paginate --slurp 'repos/TimGels/Matroska-Batch-Flow/releases?per_page=100' \
+            > "$RUNNER_TEMP/releases.json"
+          node scripts/update-release-catalog.mjs "$RUNNER_TEMP/releases.json"
 
       - name: Update version and open pull request
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          CHANNEL: ${{ steps.version.outputs.channel }}
-          PUBLISHED_AT: ${{ steps.version.outputs.publishedAt }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BRANCH="automation/update-version-$(printf '%s' "$TAG" | sha256sum | cut -c1-12)"
@@ -55,22 +41,9 @@ jobs:
             git checkout -b "$BRANCH"
           fi
 
-          FILE="src/config/version.ts"
-          cat > "$FILE" <<EOF
-          /** Updated automatically by the update-version GitHub Actions workflow. */
-          export const latestVersion = '${TAG}';
-          export const releaseChannel = '${CHANNEL}';
-          export const publishedAt = '${PUBLISHED_AT}';
-          EOF
-
-          # Keep links from older clients and cached advisories pointing at the exact release.
-          TAGS="src/config/releaseTags.json"
-          jq --arg tag "$TAG" '[$tag] + (. - [$tag])' "$TAGS" > "$TAGS.tmp"
-          mv "$TAGS.tmp" "$TAGS"
-
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "$FILE" "$TAGS"
+          git add src/config/version.ts src/config/releaseTags.json src/config/releaseCatalog.json
 
           if ! git diff --cached --quiet; then
             git commit -m "chore: update latest version to ${TAG}"

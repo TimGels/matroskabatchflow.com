@@ -35,7 +35,7 @@ Explain the conditions that trigger this issue and how to check for them.
 Describe how to check the results, recover safely and avoid making the problem worse.
 ```
 
-Use three-part numeric versions. `affectedFrom` is inclusive. The exclusive end is `affectedBefore` if provided, otherwise `fixedVersion`. If neither is known, the range stays open.
+Use SemVer 2.0.0 strings, including prerelease identifiers where applicable (for example, `1.32.6-beta.1`). Do not include the Git tag's leading `v`. `affectedFrom` is inclusive. The exclusive end is `affectedBefore` if provided, otherwise `fixedVersion`. If neither is known, the range stays open.
 
 ### Limit a warning to affected builds
 
@@ -71,7 +71,7 @@ These values describe targets, not a list of available downloads. Use `distribut
 
 ## Publish, correct or withdraw
 
-Run `npm test` and `npm run build` from the repository root. Check the article in `dist/advisories/<id>/index.html` and the summary in `dist/advisories/v1.json` before publishing. With no advisories, both `advisories` and `availableReleases` are empty.
+Run `npm test` and `npm run build` from the repository root. Check the article in `dist/advisories/<id>/index.html` and the feed in `dist/advisories/v1.json` before publishing. With no advisories, `advisories` is empty while `availableReleases` still contains the release history.
 
 Keep the original filename when correcting a notice, even in a later year. **A fix is not a withdrawal.** When a fix ships, add `fixedVersion` so older installations still receive the warning.
 
@@ -93,14 +93,18 @@ The site excludes `/advisories/` and `/updates/` from the sitemap, disallows bot
 
 ## Check both feeds
 
-The site generates two independent JSON files from the same articles and approved releases. Do not edit either output by hand. Both have `schemaVersion: 1` and the same `revision`, a digest of the published data. Compare revisions for equality when checking a deployment, not to determine which is newer. Clients need only one feed per feature.
+The site generates two independent JSON files from the same articles and complete release catalog. The catalog in [releaseCatalog.json](../src/config/releaseCatalog.json) is updated by the release workflow and retains every observed release version. Do not prune old versions: clients use the history both to recommend an update and to show which versions are newer than the installed build. A target with an empty `installations` array is history-only because no supported download remains, and clients must not recommend it. Add other targets to the catalog as they become available.
 
-- `/advisories/v1.json` serves every distribution. `advisories` contains all non-withdrawn summaries, including fixed issues. When there are warnings, `availableReleases` lists the direct build and confirmed Store builds. These are candidates, not recommendations. The app checks each newer compatible candidate against **all** active advisories for the user's installation method. No advisory IDs link to a release. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
-- `/updates/v1.json` serves regular direct updates only. `releases` includes the GitHub publication time and explicit `stable` or `preview` channel. It excludes Store builds, advisory text and affected downloads. The installer and ZIP normally share one entry. If a risk affects just one, only the unaffected method is listed with its `installation` field. If both are affected, `releases` is empty.
+Both feeds have `schemaVersion: 1` and the same `revision`, a digest of the published data. Compare revisions for equality when checking a deployment, not to determine which is newer. Release entries are grouped by SemVer version. Each release has exactly one `stable` or `preview` channel and one or more targets. Targets contain their platform, architecture, framework, distribution, available installation methods and optional publication time. The installation list is empty only for history-only targets. SemVer prereleases must use the `preview` channel.
+
+The client ignores unknown fields on release and target objects. It rejects unknown top-level and advisory fields, so coordinate those changes with the app or publish an incompatible feed at a new versioned URL.
+
+- `/advisories/v1.json` serves every distribution. `advisories` contains all non-withdrawn summaries, including fixed issues. `availableReleases` contains the complete release catalog, including confirmed Store targets, even when `advisories` is empty. These are candidates, not recommendations. The app selects the newest compatible candidate that is not affected by any active advisory for the user's installation method. No advisory IDs link to a release. The first version to fix one issue may introduce another, so do not hardcode upgrade recommendations in the article.
+- `/updates/v1.json` serves every direct release version in `releases`, with Store targets excluded. It excludes advisory text. The installer and standalone ZIP are grouped under one target when both are available.
 
 Both feeds have a 256 KiB limit each. Keep each v1 shape compatible with its readers. Publish incompatible changes at a new versioned URL alongside the existing one.
 
 ## Confirm update availability
 
-- **GitHub:** Review the website version PR after both Windows downloads are available. **View update** opens `/releases/<version>` without the `v` prefix. Astro redirects each tag in [releaseTags.json](../src/config/releaseTags.json) to the exact release. The workflow retains older tags. To move downloads, change the destination in [astro.config.mjs](../astro.config.mjs) and keep the public URLs stable.
+- **GitHub:** Review the website version PR after the Windows assets are available. **View update** opens `/releases/<version>` without the `v` prefix. Astro redirects each tag in [releaseTags.json](../src/config/releaseTags.json) to the exact release. The workflow retains older tags and rebuilds the complete catalog. To move downloads, change the destination in [astro.config.mjs](../astro.config.mjs) and keep the public URLs stable.
 - **Microsoft Store:** List only versions confirmed available in the Store in [storeVersions.json](../src/config/storeVersions.json), for example `["1.2.3"]`. Never infer Store availability from GitHub. Remove unavailable versions.
