@@ -1,12 +1,15 @@
 // SemVer 2.0.0: major.minor.patch, optional -prerelease, then optional +build.
 // Core numbers and numeric prerelease identifiers forbid leading zeros, but build metadata allows them.
 const pattern = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
+const maxCoreComponent = 2147483647;
 
 /**
  * @param {string} value
  */
 export function isSemVer(value) {
-  return pattern.test(value);
+  const match = pattern.exec(value);
+  // The app stores the three core components as Int32, but not prerelease identifiers.
+  return match !== null && match.slice(1, 4).every(component => Number(component) <= maxCoreComponent);
 }
 
 /**

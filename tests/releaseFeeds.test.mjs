@@ -38,6 +38,13 @@ test('SemVer comparisons follow prerelease precedence, numeric identifiers and i
   assert.equal(compareVersions('1.0.0-BETA', '1.0.0-alpha'), -1);
 });
 
+test('feed versions bound each core component but not numeric prerelease identifiers', () => {
+  assert.equal(isSemVer('2147483647.2147483647.2147483647-beta.2147483648'), true);
+  for (const version of ['2147483648.0.0', '1.2147483648.0', '1.0.2147483648']) {
+    assert.equal(isSemVer(version), false);
+  }
+});
+
 test('release catalog generation keeps all assets-backed versions and derives channels from SemVer and GitHub', () => {
   const release = (tag_name, prerelease, assets) => ({
     tag_name,

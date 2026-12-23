@@ -37,6 +37,8 @@ Describe how to check the results, recover safely and avoid making the problem w
 
 Use SemVer 2.0.0 strings, including prerelease identifiers where applicable (for example, `1.32.6-beta.1`). Do not include the Git tag's leading `v`. `affectedFrom` is inclusive. The exclusive end is `affectedBefore` if provided, otherwise `fixedVersion`. If neither is known, the range stays open.
 
+For advisory and release versions, each of `major`, `minor` and `patch` must be at most `2147483647` so the app can read the feed. This limit does not apply to prerelease identifiers or build metadata.
+
 ### Limit a warning to affected builds
 
 Omit `affectedTargets` when the risk affects **all** builds in the version range. For an issue specific to the Windows installer, add this to the frontmatter:

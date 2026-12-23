@@ -7,7 +7,7 @@ import releaseCatalogSource from './releaseCatalog.json';
 import storeVersions from './storeVersions.json';
 import { latestVersion, publishedAt, releaseChannel } from './version';
 
-export const version = z.string().refine(isSemVer, 'Use a valid SemVer 2.0.0 version.');
+export const version = z.string().refine(isSemVer, 'Use a valid SemVer 2.0.0 version with major, minor and patch each at most 2147483647.');
 const text = z.string().trim().min(1);
 const target = z.strictObject({
   platform: z.enum(['windows', 'linux']),
