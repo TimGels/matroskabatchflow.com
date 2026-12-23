@@ -141,7 +141,12 @@ export const advisories = Object.entries(articles).map(([path, article]) => {
     throw new Error(`Advisory ${id} needs a detailed explanation below the frontmatter.`);
   }
 
-  return { id, summary: summary.parse(article.frontmatter), Content: article.Content };
+  const parsed = summary.safeParse(article.frontmatter);
+  if (!parsed.success) {
+    throw new Error(`Invalid frontmatter in advisory "${id}.md": ${parsed.error.message}`);
+  }
+
+  return { id, summary: parsed.data, Content: article.Content };
 });
 
 export type Advisory = Pick<(typeof advisories)[number], 'id' | 'summary'>;

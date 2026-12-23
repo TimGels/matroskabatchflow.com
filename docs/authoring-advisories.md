@@ -73,6 +73,8 @@ These values describe targets, not a list of available downloads. Add a value on
 
 Run `npm test` and `npm run build` from the repository root. Check the article in `dist/advisories/<id>/index.html` and the feed in `dist/advisories/v1.json` before publishing. With no advisories, `advisories` is empty while `availableReleases` still contains the release history.
 
+If advisory frontmatter fails validation, the build error names the Markdown file and reports the validation details.
+
 Keep the original filename when correcting a notice, even in a later year. **A fix is not a withdrawal.** When a fix ships, add `fixedVersion` so older installations still receive the warning.
 
 ### Withdraw an advisory
