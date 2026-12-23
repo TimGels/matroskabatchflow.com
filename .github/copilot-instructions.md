@@ -32,6 +32,9 @@ Matroska Batch Flow lets users batch-modify container properties (track names, l
 - **Tailwind CSS v4** — Utility-first styling with `class` dark mode strategy
 - **MDX** — Documentation content via Astro Content Collections
 
+## Coding Guidelines
+- Add a short comment explaining the intent and non-obvious rules of any complex regular expression.
+
 ## Commands
 
 ```bash

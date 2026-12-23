@@ -1,3 +1,5 @@
+// SemVer 2.0.0: major.minor.patch, optional -prerelease, then optional +build.
+// Core numbers and numeric prerelease identifiers forbid leading zeros, but build metadata allows them.
 const pattern = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 
 /**
