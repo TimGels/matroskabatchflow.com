@@ -194,7 +194,7 @@ The About section shows version information, licensing, third-party dependencies
 
 ### Check for critical advisories
 
-By default, the app shows saved critical advisories at startup and checks for new ones in the background, at most once a day after a successful check. It matches critical advisories to your version and how you installed the app. For example, a critical advisory that only affects copies installed with the Windows installer won't appear in a standalone copy. No media files, filenames or batch settings are sent. Turning off this setting stops these checks and hides existing critical advisories.
+By default, the app shows saved critical advisories at startup and checks for new ones in the background, at most once a day after a successful check. It matches critical advisories to your version and how you installed the app. For example, a critical advisory that only affects copies installed with the Windows installer won't appear in a standalone copy. Turning off this setting stops these checks and hides existing critical advisories.
 
 Select **Critical advisory** on the left of the bottom bar to review them. In a narrow window, look for the warning triangle.
 
