@@ -36,6 +36,7 @@ The site will be available at **<http://localhost:4321>**.
 ## Deployment
 
 Pushes to `main` trigger a **GitHub Actions** workflow that builds the site and deploys it to **GitHub Pages** at [matroskabatchflow.com](https://matroskabatchflow.com/).
+The deploy and release-catalog workflows both use the Node.js version in [`.node-version`](.node-version).
 
 For maintainers: [Authoring critical advisories](docs/authoring-advisories.md).
 
