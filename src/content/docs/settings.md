@@ -194,11 +194,11 @@ The About section shows version information, licensing, third-party dependencies
 
 ### Check for critical advisories
 
-By default, the app shows saved warnings at startup and checks for new warnings in the background, at most once a day after a successful check. It matches warnings to your version and how you installed the app. For example, a warning that only affects copies installed with the Windows installer won't appear in a standalone copy. No media files, filenames or batch settings are sent. Turning off this setting stops these checks and hides the warnings.
+By default, the app shows saved critical advisories at startup and checks for new ones in the background, at most once a day after a successful check. It matches critical advisories to your version and how you installed the app. For example, a critical advisory that only affects copies installed with the Windows installer won't appear in a standalone copy. No media files, filenames or batch settings are sent. Turning off this setting stops these checks and hides existing critical advisories.
 
-Select **Critical advisory** on the left of the bottom bar to review warnings. In a narrow window, look for the warning triangle.
+Select **Critical advisory** on the left of the bottom bar to review them. In a narrow window, look for the warning triangle.
 
-The app shows each critical advisory once per session, at startup or when it first learns about the issue. If a new warning arrives during processing, the app shows it after the batch finishes. You can work offline, but the app cannot learn about new risks until a check succeeds.
+The app shows each critical advisory once per session, at startup or when it first learns about the issue. If a new critical advisory arrives during processing, the app shows it after the batch finishes. You can work offline, but the app cannot learn about new risks until a check succeeds.
 
 - **Version details** always shows the advisory ID, your installed version, affected versions and whether a fix has been announced. It works offline, even if the website won't load.
 - **View advisory** opens the full article online with guidance on how to check your files and what to do next. This option appears when the app has a current link to the article.
