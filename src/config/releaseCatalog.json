@@ -1,0 +1,240 @@
+[
+  {
+    "version": "0.15.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["installer", "standalone"],
+        "publishedAt": "2026-12-06T20:09:38Z"
+      }
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["installer", "standalone"],
+        "publishedAt": "2026-11-29T19:10:07Z"
+      }
+    ]
+  },
+  {
+    "version": "0.13.1",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-11-26T18:44:46Z"
+      }
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-11-26T17:44:37Z"
+      }
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-11-23T15:24:49Z"
+      }
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-11-14T21:29:02Z"
+      }
+    ]
+  },
+  {
+    "version": "0.10.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-02-28T15:58:56Z"
+      }
+    ]
+  },
+  {
+    "version": "0.9.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-02-20T13:11:18Z"
+      }
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-01-31T22:44:45Z"
+      }
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-01-30T13:10:34Z"
+      }
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-01-16T18:01:04Z"
+      }
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-01-12T00:15:24Z"
+      }
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2026-01-09T22:32:22Z"
+      }
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2025-11-07T22:45:28Z"
+      }
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2025-10-25T20:30:34Z"
+      }
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2025-09-23T18:30:13Z"
+      }
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": ["standalone"],
+        "publishedAt": "2025-09-21T18:21:03Z"
+      }
+    ]
+  }
+]

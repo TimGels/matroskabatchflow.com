@@ -32,6 +32,9 @@ Matroska Batch Flow lets users batch-modify container properties (track names, l
 - **Tailwind CSS v4** — Utility-first styling with `class` dark mode strategy
 - **MDX** — Documentation content via Astro Content Collections
 
+## Coding Guidelines
+- Add a short comment explaining the intent and non-obvious rules of any complex regular expression.
+
 ## Commands
 
 ```bash
@@ -47,7 +50,8 @@ npm run preview   # Preview the production build locally
 - Custom domain: `matroskabatchflow.com` (CNAME in `public/`)
 - Each `src/content/advisories/MBF-YYYY-NNN.md` generates a detailed article. Number advisories from `001` each publication year. Keep IDs on correction and never reuse withdrawn IDs. Active and fixed advisories have a short `/advisories/v1.json` entry with a first-party link. To withdraw, retain the article and set `withdrawn: true`, `withdrawnAt` and `withdrawalReason`. Exclude withdrawn notices and all article bodies from the feed. Never publish test alerts. Store availability comes only from `src/config/storeVersions.json`.
 - Keep `/advisories/` and `/updates/` disallowed in `public/robots.txt` and out of the sitemap. Advisory pages use `BaseLayout` with `noindex` and do not appear in the docs sidebar. This does not make content private.
-- `affectedTargets` is optional. All fields in one rule must match, any rule suffices. Keep the website vocabulary in sync with the app and [authoring guide](../docs/authoring-advisories.md). Both feeds use the same source data and revision. Advisory `availableReleases` includes confirmed Store candidates when there are warnings. Regular `/updates/v1.json` lists only unaffected direct downloads in `releases`. The installer and standalone ZIP share one direct Windows x64 WinAppSDK release unless only one method is eligible.
+- `affectedTargets` is optional. All fields in one rule must match, any rule suffices. Keep the website vocabulary in sync with the app and [authoring guide](../docs/authoring-advisories.md). Both feeds use version-grouped SemVer releases and the same revision. `/updates/v1.json` retains all direct release history; `/advisories/v1.json` includes that history plus Store targets confirmed in `storeVersions.json`. Do not prune history or filter releases by advisories. A target with no remaining supported downloads has an empty `installations` array and is history-only. Direct installer and standalone methods are grouped in each target.
+- Released apps ignore unknown feed fields and skip unknown channels, so feed changes must only add warnings: a new `affectedTargets` field must narrow, never exclude. Conditions older apps must not drop go in an advisory's `requires` list, which makes those apps warn the whole version range without recommending updates. Only add a requirement name together with the app change that supports it. No macOS values until macOS ships.
 
 ## Site Structure
 
