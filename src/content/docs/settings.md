@@ -201,5 +201,5 @@ Select **Critical advisory** on the left of the bottom bar to review them. In a 
 The app shows each critical advisory once per session, at startup or when it first learns about the issue. If a new critical advisory arrives during processing, the app shows it after the batch finishes. You can work offline, but the app cannot learn about new risks until a check succeeds.
 
 - **Version details** always shows the advisory ID, your installed version, affected versions and whether a fix has been announced. It works offline, even if the website won't load.
-- **View advisory** opens the full article online with guidance on how to check your files and what to do next. This option appears when the app has a current link to the article.
+- **View advisory** opens the full article online, with more details and what to do next. This option appears when the app has a current link to the article.
 - **View update** only appears when a recommended release is available through your installation source. The first version to fix an issue may not be the recommended update. Store installations use the Microsoft Store, not GitHub downloads.
