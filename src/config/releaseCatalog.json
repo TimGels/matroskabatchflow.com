@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.16.2",
+    "channel": "preview",
+    "targets": [
+      {
+        "platform": "windows",
+        "architecture": "x64",
+        "framework": "winappsdk",
+        "distribution": "direct",
+        "installations": [
+          "installer",
+          "standalone"
+        ],
+        "publishedAt": "2026-12-26T13:20:45Z"
+      }
+    ]
+  },
+  {
     "version": "0.16.1",
     "channel": "preview",
     "targets": [
